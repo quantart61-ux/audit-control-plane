@@ -10,7 +10,7 @@ if (process.argv[2] === "table") {
   const out = [];
   for (const k of K) for (const f of S) for (const t of S) {
     const ev = new Map([["kind", k], ["from", f], ["to", t]]);
-    if (d.auditBreaker([{ line: 1, record: new Map([["event", ev]]) }], f).ok) out.push(`${k} ${f} ${t}`);
+    if (d.auditBreaker([{ line: 1, seqId: 0n, record: new Map([["event", ev]]) }], f).ok) out.push(`${k} ${f} ${t}`);
   }
   console.log(out.sort().join("\n"));
 } else {

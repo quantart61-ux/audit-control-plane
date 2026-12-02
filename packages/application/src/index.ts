@@ -1,5 +1,4 @@
-// Depends only on @acp/domain (.dependency-cruiser.cjs). Phase 3 adds ports and use cases.
-import { DOMAIN_LAYER } from "@acp/domain";
-
+// Depends only on @acp/domain (.dependency-cruiser.cjs). Use cases and the ports they need.
 export const APPLICATION_LAYER = "application" as const;
-export const LAYERS = [DOMAIN_LAYER, APPLICATION_LAYER] as const;
+export * from "./ports/index.ts";
+export { ingestAuditBatch, type IngestDeps, type IngestInput, type IngestResult, type IngestError } from "./use-cases/ingest-audit-batch.ts";

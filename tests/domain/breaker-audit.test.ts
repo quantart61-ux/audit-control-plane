@@ -32,7 +32,7 @@ describe("legal paths (as Tier 1 writes them)", () => {
   it("golden fixture tripped_ack_normal", () => {
     const raw = readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "audit_v2", "tripped_ack_normal.jsonl"));
     const v = verifyChain(new Uint8Array(raw), sha);
-    expect(v.ok && auditBreaker(v.value.entries)).toEqual({ ok: true, value: { state: "NORMAL", transitions: 3 } });
+    expect(v.ok && auditBreaker(v.value.entries)).toEqual({ ok: true, value: { state: "NORMAL", transitions: 3, trippedSeqId: 0n } });
   });
   it("degrade and recover", () =>
     expect(audit([run("NORMAL"), t("SOFT_SLOW", "NORMAL", "DEGRADED"), run("DEGRADED"), t("OK", "DEGRADED", "NORMAL"), run("NORMAL")])).toBe("OK NORMAL"));

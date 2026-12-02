@@ -28,6 +28,7 @@ const BREAKER_KINDS: ReadonlySet<string> = new Set([...HARD, "HUMAN_ACK", "SOFT_
 export interface BreakerAudit {
   readonly state: BreakerState;
   readonly transitions: number;
+  readonly trippedSeqId: bigint | null; // seq_id of the record at which the state last became TRIPPED
 }
 
 const bad = (line: number, detail: string): Result<never, ChainError> =>
@@ -36,8 +37,17 @@ const bad = (line: number, detail: string): Result<never, ChainError> =>
 /** May the state go from `cur` to `next` with no record? Only into TRIPPED. */
 const silentOk = (cur: BreakerState, next: string) => next === cur || next === "TRIPPED";
 
-export function auditBreaker(entries: readonly VerifiedEntry[], initial: BreakerState = "NORMAL"): Result<BreakerAudit, ChainError> {
+export function auditBreaker(
+  entries: readonly VerifiedEntry[],
+  initial: BreakerState = "NORMAL",
+  initialTrippedSeqId: bigint | null = null,
+): Result<BreakerAudit, ChainError> {
   let cur = initial;
+  let tripped = initialTrippedSeqId;
+  const move = (next: BreakerState, seq: bigint) => {
+    if (next === "TRIPPED" && cur !== "TRIPPED") tripped = seq;
+    cur = next;
+  };
   let transitions = 0;
   for (const e of entries) {
     const ev = e.record.get("event");
@@ -45,14 +55,14 @@ export function auditBreaker(entries: readonly VerifiedEntry[], initial: Breaker
     const kind = ev.get("kind");
     if (typeof kind !== "string") continue;
     if (kind === "REBASELINE" || (kind === "AUDIT_WRITE_FAILED" && ev.get("backfill") === true)) {
-      cur = "TRIPPED";
+      move("TRIPPED", e.seqId);
       continue;
     }
     if (kind === "RUN") {
       const s = ev.get("state");
       if (typeof s !== "string" || !STATES.has(s)) return bad(e.line, `RUN state ${String(s)} is not a breaker state`);
       if (!silentOk(cur, s)) return bad(e.line, `RUN shows ${s} but the log is at ${cur} (state rose with no record)`);
-      cur = s as BreakerState;
+      move(s as BreakerState, e.seqId);
       continue;
     }
     if (!BREAKER_KINDS.has(kind) || !ev.has("from") || !ev.has("to")) continue;
@@ -62,8 +72,8 @@ export function auditBreaker(entries: readonly VerifiedEntry[], initial: Breaker
     }
     if (!silentOk(cur, from)) return bad(e.line, `${kind} from ${from} but the log is at ${cur} (state rose with no record)`);
     if (!legal(kind, from as BreakerState).includes(to as BreakerState)) return bad(e.line, `${kind}: ${from} -> ${to} is not a Tier 1 step`);
-    cur = to as BreakerState;
+    move(to as BreakerState, e.seqId);
     transitions++;
   }
-  return ok({ state: cur, transitions });
+  return ok({ state: cur, transitions, trippedSeqId: tripped });
 }
