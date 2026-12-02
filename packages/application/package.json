@@ -1,0 +1,7 @@
+{
+  "name": "@acp/application",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@acp/domain": "workspace:*" }
+}

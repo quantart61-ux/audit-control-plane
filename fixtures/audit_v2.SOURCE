@@ -1,0 +1,4 @@
+repo: quantart61-ux/paranoid-audit-infra
+path: tests/fixtures/audit_v2/
+commit: 9d13ba25a738d82060ca9b4ff4b42d8c6f4bdf55
+copied: 2026-12-02 with git show (byte-exact)
