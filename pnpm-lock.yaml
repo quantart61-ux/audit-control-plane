@@ -64,6 +64,22 @@ importers:
         specifier: 8.23.1
         version: 8.23.1
 
+  apps/worker:
+    dependencies:
+      '@acp/api':
+        specifier: workspace:*
+        version: link:../api
+      '@acp/application':
+        specifier: workspace:*
+        version: link:../../packages/application
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
+    devDependencies:
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
+
   packages/application:
     dependencies:
       '@acp/domain':

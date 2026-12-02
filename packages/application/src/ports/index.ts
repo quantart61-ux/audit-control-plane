@@ -57,6 +57,7 @@ export interface IdGenerator {
 
 export interface AuditRepository {
   withStream<T>(streamId: string, fn: (tx: AuditTx) => Promise<{ commit: boolean; value: T }>): Promise<T>;
+  listStreamIds(): Promise<readonly string[]>;
 }
 
 export interface Alert {

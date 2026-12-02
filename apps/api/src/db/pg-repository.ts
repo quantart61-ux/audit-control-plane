@@ -32,6 +32,11 @@ export class PgAuditRepository implements AuditRepository {
     this.pool = pool;
   }
 
+  async listStreamIds(): Promise<readonly string[]> {
+    const r = await this.pool.query<{ stream_id: string }>("SELECT stream_id FROM audit_streams ORDER BY stream_id");
+    return r.rows.map((x) => x.stream_id);
+  }
+
   async withStream<T>(streamId: string, fn: (tx: AuditTx) => Promise<{ commit: boolean; value: T }>): Promise<T> {
     const client = await this.pool.connect();
     try {

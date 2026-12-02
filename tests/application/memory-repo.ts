@@ -7,6 +7,7 @@ interface Stream { head: StreamHead; entries: StoredEntry[] }
 export class MemoryRepo implements AuditRepository {
   streams = new Map<string, Stream>();
   approvals: RecoveryApproval[] = [];
+  async listStreamIds(): Promise<readonly string[]> { return [...this.streams.keys()].sort(); }
   async withStream<T>(streamId: string, fn: (tx: AuditTx) => Promise<{ commit: boolean; value: T }>): Promise<T> {
     const cur = this.streams.get(streamId);
     let draft: Stream | undefined = cur && { head: { ...cur.head }, entries: [...cur.entries] };
