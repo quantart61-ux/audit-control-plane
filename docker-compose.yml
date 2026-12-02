@@ -1,7 +1,7 @@
 # PostgreSQL 16 + API + worker (Tier 2 SPEC 5). Local use only: the password is not a secret.
 services:
   db:
-    image: postgres:16.15
+    image: postgres:16.15@sha256:f9a7b9ebf6f56201f949db745e47bc423c0f0f8294bafe991cc10bf74b029657
     environment:
       POSTGRES_USER: acp
       POSTGRES_PASSWORD: ${ACP_DB_PASSWORD:-acp-local-only}

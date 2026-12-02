@@ -45,4 +45,5 @@ Docs: [ARCHITECTURE](docs/ARCHITECTURE.md) · [DOMAIN_RULES](docs/DOMAIN_RULES.m
 - `allEntries` loads a whole stream into memory for a re-check; very large streams are not tested.
 - Nesting deeper than 900 is refused here; Tier 1's Python accepts up to about 9995, but Tier 1's
   writer cannot produce more than about 254.
-- Base images use moving tags (`node:22-bookworm-slim`), not digests.
+- Base images in the Dockerfiles and compose are pinned by digest (`tests/images-pinned.test.ts`);
+  the PostgreSQL service image in `.github/workflows/ci.yml` still uses the tag `postgres:16.15`.
