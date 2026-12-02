@@ -19,7 +19,12 @@ export type DomainErrorCode =
   | "FLOAT_OVERFLOW"
   | "INT64_OUT_OF_RANGE"
   | "FORBIDDEN_DOLLAR_KEY"
-  | "NESTING_TOO_DEEP";
+  | "NESTING_TOO_DEEP"
+  | "UNSUPPORTED_VERSION"
+  | "SEQ_MISMATCH"
+  | "PREV_HASH_MISMATCH"
+  | "MONOTONIC_NOT_INT"
+  | "HEAD_MISMATCH";
 
 export interface DomainError {
   readonly code: DomainErrorCode;

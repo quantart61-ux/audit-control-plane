@@ -1,0 +1,16 @@
+{
+  "_note": "Tier 2 expectations for Tier 1's fixtures (owner decision 5). expect/line must equal manifest.json; code is the Tier 2 DomainError for that fixture's reason.",
+  "crlf_line.jsonl": { "expect": "REJECT", "line": 2, "code": "CRLF_REJECTED" },
+  "dollar_key.jsonl": { "expect": "REJECT", "line": 2, "code": "FORBIDDEN_DOLLAR_KEY" },
+  "dup_entry_hash.jsonl": { "expect": "REJECT", "line": 2, "code": "EMBEDDED_ENTRY_HASH" },
+  "dup_nested_key.jsonl": { "expect": "REJECT", "line": 2, "code": "DUPLICATE_KEY" },
+  "float_overflow_literal.jsonl": { "expect": "REJECT", "line": 2, "code": "FLOAT_OVERFLOW" },
+  "float_overflow_negative.jsonl": { "expect": "REJECT", "line": 2, "code": "FLOAT_OVERFLOW" },
+  "floats_edge.jsonl": { "expect": "ACCEPT" },
+  "int_above_2p63.jsonl": { "expect": "REJECT", "line": 2, "code": "INT64_OUT_OF_RANGE" },
+  "monotonic_above_2p53.jsonl": { "expect": "ACCEPT" },
+  "nan_vs_string.jsonl": { "expect": "ACCEPT" },
+  "one_byte_edit.jsonl": { "expect": "REJECT", "line": 2, "code": "HASH_MISMATCH" },
+  "torn_last_line.jsonl": { "expect": "REJECT", "line": 2, "code": "TORN_LINE" },
+  "tripped_ack_normal.jsonl": { "expect": "ACCEPT" }
+}
