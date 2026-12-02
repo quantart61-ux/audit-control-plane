@@ -96,3 +96,31 @@ jobs:
           persist-credentials: false
       - name: Compose smoke test
         run: scripts/compose_smoke.sh
+
+  e2e:
+    # SPEC 6 demo: REAL Tier 1 (risk_cli at the pinned commit) feeding Tier 2 in docker compose.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Tier 1 at the recorded commit (build + venv)
+        run: |
+          C=$(sed -n 's/^commit: //p' fixtures/audit_v2.SOURCE)
+          git init -q "$RUNNER_TEMP/t1"
+          git -C "$RUNNER_TEMP/t1" fetch -q --depth 1 https://github.com/quantart61-ux/paranoid-audit-infra "$C"
+          git -C "$RUNNER_TEMP/t1" checkout -q FETCH_HEAD
+          (cd "$RUNNER_TEMP/t1" && ./build.sh)
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q -r "$RUNNER_TEMP/t1/requirements.txt"
+      - name: Tier 2 up (db, api, worker image)
+        run: docker compose up -d --build --wait db api && docker compose build worker
+      - name: Demo end to end
+        run: scripts/demo_e2e.sh "$RUNNER_TEMP/t1" "$RUNNER_TEMP/venv/bin/python"
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color | tail -80
