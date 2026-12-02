@@ -1,0 +1,15 @@
+{
+  "name": "@acp/api",
+  "private": true,
+  "type": "module",
+  "exports": { "./db": "./src/db/index.ts" },
+  "dependencies": {
+    "@acp/application": "workspace:*",
+    "@acp/domain": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1"
+  }
+}
