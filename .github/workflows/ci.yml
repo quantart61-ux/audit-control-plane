@@ -1,0 +1,34 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: "22"
+      - name: pnpm
+        run: npm install -g pnpm@10.28.0 && pnpm --version
+      - name: Install (lockfile must match)
+        run: pnpm install --frozen-lockfile
+      - name: Verify (typecheck, dependency rules, boundary proof, tests)
+        run: pnpm verify
+      - name: Fixtures are byte-identical to Tier 1 at the recorded commit
+        run: |
+          C=$(sed -n 's/^commit: //p' fixtures/audit_v2.SOURCE)
+          git init -q "$RUNNER_TEMP/t1"
+          git -C "$RUNNER_TEMP/t1" fetch -q --depth 1 https://github.com/quantart61-ux/paranoid-audit-infra "$C"
+          git -C "$RUNNER_TEMP/t1" checkout -q FETCH_HEAD
+          diff -r "$RUNNER_TEMP/t1/tests/fixtures/audit_v2" fixtures/audit_v2 && echo FIXTURES_MATCH_TIER1
