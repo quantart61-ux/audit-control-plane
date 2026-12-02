@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "typecheck": "tsc -p packages/domain && tsc -p packages/application && tsc -p apps/api && tsc -p apps/worker && tsc -p tsconfig.tests.json",
+    "typecheck": "tsc -p packages/domain && tsc -p packages/application && tsc -p apps/api && tsc -p apps/worker && tsc -p tsconfig.tests.json && tsc -p apps/web",
     "lint:deps": "depcruise packages apps --config .dependency-cruiser.cjs",
     "prove:boundaries": "bash scripts/prove_boundaries.sh",
     "test": "vitest run",

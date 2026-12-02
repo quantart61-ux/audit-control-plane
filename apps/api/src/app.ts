@@ -112,6 +112,16 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     return reply.code(201).send({ approval: approvalView(r.value.approval), tier1Command: r.value.tier1Command, notice: NOT_UNLOCKED_NOTICE });
   });
 
+  app.get("/v1/streams", async (_req, reply) => {
+    const streams = [];
+    for (const id of await deps.repo.listStreamIds()) {
+      const h = await deps.repo.withStream(id, async (tx) => ({ commit: false, value: await tx.head() }));
+      if (h) streams.push({ streamId: h.streamId, breakerState: h.breakerState, integrity: h.integrity,
+        headSeqId: h.headSeqId.toString(), parentStreamId: h.parentStreamId });
+    }
+    return reply.send({ streams });
+  });
+
   app.get("/health", async (_req, reply) => {
     const ok = await deps.ping().catch(() => false);
     return reply.code(ok ? 200 : 503).send({ status: ok ? "ok" : "degraded", database: ok ? "ok" : "unreachable" });
