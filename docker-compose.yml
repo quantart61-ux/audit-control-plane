@@ -33,3 +33,10 @@ services:
       INTERVAL_MS: "10000"
     depends_on:
       db: { condition: service_healthy }
+  web:
+    build: { context: ., dockerfile: Dockerfile.web }
+    environment:
+      API_URL: http://api:3000
+    ports: ["127.0.0.1:3001:3001"]
+    depends_on:
+      api: { condition: service_healthy }

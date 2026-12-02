@@ -105,6 +105,17 @@ describe("POST approvals (ledger only)", () => {
   });
 });
 
+describe("GET /v1/streams", () => {
+  it("lists streams with breaker state and integrity, sorted by id", async () => {
+    await post("/v1/streams/b/ingest", L.join(""));
+    await post("/v1/streams/a/ingest", L.slice(0, 1).join(""));
+    expect((await app.inject("/v1/streams")).json()).toEqual({ streams: [
+      { streamId: "a", breakerState: "NORMAL", integrity: "UNCHECKED", headSeqId: "0", parentStreamId: null },
+      { streamId: "b", breakerState: "TRIPPED", integrity: "UNCHECKED", headSeqId: "3", parentStreamId: null },
+    ] });
+  });
+});
+
 describe("GET /health", () => {
   it("200 when the database answers", async () => {
     expect((await app.inject("/health")).json()).toEqual({ status: "ok", database: "ok" });
