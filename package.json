@@ -3,17 +3,26 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.28.0",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "typecheck": "tsc -p packages/domain && tsc -p packages/application && tsc -p tsconfig.tests.json",
+    "typecheck": "tsc -p packages/domain && tsc -p packages/application && tsc -p apps/api && tsc -p tsconfig.tests.json",
     "lint:deps": "depcruise packages apps --config .dependency-cruiser.cjs",
     "prove:boundaries": "bash scripts/prove_boundaries.sh",
     "test": "vitest run",
-    "verify": "pnpm typecheck && pnpm lint:deps && pnpm prove:boundaries && pnpm test"
+    "verify": "pnpm typecheck && pnpm lint:deps && pnpm prove:boundaries && pnpm test",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "devDependencies": {
+    "@acp/api": "workspace:*",
+    "@acp/application": "workspace:*",
+    "@acp/domain": "workspace:*",
     "@types/node": "22.20.5",
+    "@types/pg": "8.23.1",
     "dependency-cruiser": "18.8.0",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1",
     "typescript": "6.0.3",
     "vitest": "5.1.1"
   }

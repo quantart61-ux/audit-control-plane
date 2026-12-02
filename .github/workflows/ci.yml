@@ -58,3 +58,30 @@ jobs:
           "$RUNNER_TEMP/venv/bin/python" --version
       - name: Differential (bodies and whole logs, 3 seeds)
         run: scripts/differential/run.sh "$RUNNER_TEMP/t1" "$RUNNER_TEMP/venv/bin/python"
+
+  integration:
+    # Application use cases on a real PostgreSQL 16 (Phase 3). DATABASE_URL is an admin URL; each test
+    # file creates and drops its own database.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16.15
+        env:
+          POSTGRES_USER: acp
+          POSTGRES_PASSWORD: acp-ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U acp" --health-interval 2s --health-timeout 2s --health-retries 30
+    env:
+      DATABASE_URL: postgresql://acp:acp-ci-only@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: "22"
+      - run: npm install -g pnpm@10.28.0 && pnpm install --frozen-lockfile
+      - name: Integration tests (PostgreSQL)
+        run: pnpm test:integration
