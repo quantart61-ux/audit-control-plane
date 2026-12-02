@@ -13,6 +13,7 @@ describe("images pinned by digest", () => {
     ["Dockerfile", /^FROM\s+(\S+)/],
     ["Dockerfile.web", /^FROM\s+(\S+)/],
     ["docker-compose.yml", /^\s+image:\s+(\S+)/],
+    [".github/workflows/ci.yml", /^\s+image:\s+(\S+)/],
   ] as const)("%s", (file, re) => {
     const found = refs(file, re);
     expect(found.length, file).toBeGreaterThan(0);
