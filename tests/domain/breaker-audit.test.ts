@@ -51,6 +51,10 @@ describe("legal paths (as Tier 1 writes them)", () => {
     expect(audit([`{"kind":"REBASELINE","by":"o"}`, t("HUMAN_ACK", "TRIPPED", "RECOVERY_PENDING")])).toBe("OK RECOVERY_PENDING"));
   it("OK may degrade NORMAL (Tier 1 step() with a loaded window of slow results)", () =>
     expect(audit([t("OK", "NORMAL", "DEGRADED")])).toBe("OK DEGRADED"));
+  it("the state ends TRIPPED after a back-fill or a REBASELINE record", () => {
+    expect(audit([run("NORMAL"), `{"kind":"AUDIT_WRITE_FAILED","backfill":true,"reason":"x"}`])).toBe("OK TRIPPED");
+    expect(audit([`{"kind":"REBASELINE","by":"o"}`])).toBe("OK TRIPPED");
+  });
   it("records that are not breaker events are ignored", () =>
     expect(audit([`{"kind":"ANCHOR_PUSH_FAILED"}`, `{"kind":"X","from":1}`])).toBe("OK NORMAL"));
 });
@@ -68,5 +72,8 @@ describe("illegal steps -> INVALID_BREAKER_TRANSITION", () => {
     ["state rises with no record (from TRIPPED, then a step from NORMAL)", [t("NON_FINITE", "NORMAL", "TRIPPED"), t("SOFT_SLOW", "NORMAL", "DEGRADED")], 2],
     ["RUN shows a less restrictive state than logged", [t("NON_FINITE", "NORMAL", "TRIPPED"), run("NORMAL")], 2],
     ["RUN with an unknown state", [run("OPEN")], 1],
+    ["after a back-filled write failure, a step from NORMAL (no ack) is a silent unlock",
+      [run("NORMAL"), `{"kind":"AUDIT_WRITE_FAILED","backfill":true,"reason":"x"}`, t("SOFT_SLOW", "NORMAL", "DEGRADED")], 3],
+    ["after REBASELINE, a RUN at NORMAL with no ack is a silent unlock", [`{"kind":"REBASELINE","by":"o"}`, run("NORMAL")], 2],
   ])("%s", (_n, events, line) => expect(audit(events as string[])).toBe(`INVALID_BREAKER_TRANSITION@${line}`));
 });
