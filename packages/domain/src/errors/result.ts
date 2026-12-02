@@ -24,7 +24,8 @@ export type DomainErrorCode =
   | "SEQ_MISMATCH"
   | "PREV_HASH_MISMATCH"
   | "MONOTONIC_NOT_INT"
-  | "HEAD_MISMATCH";
+  | "HEAD_MISMATCH"
+  | "INVALID_BREAKER_TRANSITION";
 
 export interface DomainError {
   readonly code: DomainErrorCode;
