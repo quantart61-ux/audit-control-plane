@@ -9,7 +9,17 @@ export type DomainErrorCode =
   | "CRLF_REJECTED"
   | "EXTRA_NEWLINE"
   | "MISSING_SUFFIX"
-  | "HASH_MISMATCH";
+  | "HASH_MISMATCH"
+  | "INVALID_UTF8"
+  | "INVALID_JSON"
+  | "INVALID_ROOT_TYPE"
+  | "DUPLICATE_KEY"
+  | "EMBEDDED_ENTRY_HASH"
+  | "INVALID_LITERAL"
+  | "FLOAT_OVERFLOW"
+  | "INT64_OUT_OF_RANGE"
+  | "FORBIDDEN_DOLLAR_KEY"
+  | "NESTING_TOO_DEEP";
 
 export interface DomainError {
   readonly code: DomainErrorCode;
