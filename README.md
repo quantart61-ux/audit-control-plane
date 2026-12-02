@@ -1,26 +1,48 @@
 # audit-control-plane (Tier 2)
 
-A TypeScript verifier and approval ledger for the `audit_v2` logs of
+A TypeScript verifier, store and approval ledger for the `audit_v2` logs of
 [paranoid-audit-infra](https://github.com/quantart61-ux/paranoid-audit-infra) (Tier 1).
-Spec: `docs/tier2/SPEC.md` and `docs/tier2/REVIEW.md` in that repository.
+Spec: Tier 1 `docs/tier2/SPEC.md` + `docs/tier2/REVIEW.md` (owner decisions override the spec).
 
-Status: Phase 3 (domain, application use cases, PostgreSQL adapter). No HTTP API or web UI yet.
+**Tier 2 never unlocks Tier 1.** An approval recorded here is a ledger entry; the breaker is reset
+only by `risk_cli ack` on Tier 1, and Tier 2 shows it once it ingests the resulting log.
 
-- `packages/domain`: strict parser, hash-chain verifier and breaker auditor, checked against Tier 1's
-  13 golden fixtures and, in CI, against Tier 1's real Python (`scripts/differential/`).
-- `packages/application`: `ingestAuditBatch`, `verifyChainIntegrity`, `recordRecoveryApproval`.
-- `apps/api/src/db`: PostgreSQL schema (`schema.sql`, Drizzle mirror) and repository.
+## Run it
+
+```bash
+docker compose up -d --build          # PostgreSQL 16, API :3000, worker, dashboard :3001
+curl -X POST -H 'content-type: application/x-ndjson' \
+  --data-binary @fixtures/audit_v2/tripped_ack_normal.jsonl http://127.0.0.1:3000/v1/streams/demo/ingest
+```
+
+Development:
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm verify      # typecheck, dependency rules, boundary proof, tests
-DATABASE_URL=postgresql://USER@HOST:PORT/postgres pnpm test:integration   # needs a PostgreSQL 16
+pnpm verify                                   # typecheck, layer rules + proof, unit tests
+DATABASE_URL=postgresql://USER@HOST:PORT/postgres pnpm test:integration   # needs PostgreSQL 16
+scripts/differential/run.sh TIER1_DIR TIER1_PYTHON                       # needs a Tier 1 checkout
+scripts/demo_e2e.sh TIER1_DIR TIER1_PYTHON                               # needs compose up + Tier 1
 ```
 
-What Phase 1 proves (each with a check that has been seen failing):
-- Layer rules: `scripts/prove_boundaries.sh` plants one forbidden import per rule and requires
-  dependency-cruiser to report it.
-- Fixtures: `fixtures/audit_v2/` is a byte-exact copy of Tier 1's 13 golden fixtures and manifest
-  (`tests/fixtures-integrity.test.ts`, and CI compares with Tier 1 at the recorded commit).
+## What is checked, and how
 
-Tier 2 never unlocks Tier 1: an approval recorded here is a ledger entry only.
+- **Same verdicts as Tier 1.** 13 golden fixtures (byte-identical copy, sha256 + compared with Tier 1
+  in CI), each asserting accept/reject, line and error code; a differential test against Tier 1's real
+  Python on tens of thousands of generated bodies and logs; the breaker rules compared with Tier 1's
+  `step()` by exhaustive search.
+- **Tamper detection.** The worker re-verifies stored raw bytes; CI flips one byte of `raw_line` in
+  PostgreSQL and requires `TAMPER_DETECTED` (integration, compose and e2e jobs).
+- **Real end to end.** `scripts/demo_e2e.sh` (CI job `e2e`) drives Tier 1's real `risk_cli` through
+  clean runs, a NaN trip, a tamper, an approval, `ack` and recovery.
+- Every behaviour has a test that was red first and a mutation shown red (see the pull requests).
+
+Docs: [ARCHITECTURE](docs/ARCHITECTURE.md) · [DOMAIN_RULES](docs/DOMAIN_RULES.md) · [API_CONTRACT](docs/API_CONTRACT.md)
+
+## Not done / known limits
+
+- No authentication or multi-tenancy (out of scope, SPEC 8).
+- `allEntries` loads a whole stream into memory for a re-check; very large streams are not tested.
+- Nesting deeper than 900 is refused here; Tier 1's Python accepts up to about 9995, but Tier 1's
+  writer cannot produce more than about 254.
+- Base images use moving tags (`node:22-bookworm-slim`), not digests.
