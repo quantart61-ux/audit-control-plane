@@ -12,5 +12,7 @@ Spec: `docs/tier2/SPEC.md` and `docs/tier2/REVIEW.md` ("Owner decisions" overrid
 5. Never use `JSON.parse` to verify log lines; verify raw bytes.
 6. `fixtures/audit_v2/` is a byte-exact copy of Tier 1; never edit it (CI checks sha256 and Tier 1).
 7. Tier 2 never unlocks Tier 1. Approvals are a ledger only.
-8. Never push to `main`, never merge; the owner merges pull requests.
+8. Never push to `main`. Merge a pull request only when every required check is green; never
+   `--admin`. The owner merges, himself, any pull request that changes `CLAUDE.md`, `.claude/`,
+   `.github/` or a ruleset.
 9. Done means `pnpm verify` green, shown with its output, plus what is NOT verified.
