@@ -55,8 +55,6 @@ export class PgAuditRepository implements AuditRepository {
         entries: async (from, to) => (await db.select().from(auditEntries)
           .where(and(eq(auditEntries.streamId, streamId), gte(auditEntries.seqId, from), lte(auditEntries.seqId, to)))
           .orderBy(asc(auditEntries.seqId))).map(toEntry),
-        allEntries: async () => (await db.select().from(auditEntries)
-          .where(eq(auditEntries.streamId, streamId)).orderBy(asc(auditEntries.seqId))).map(toEntry),
         append: async (es, h) => {
           await upsertHead(h);
           if (es.length > 0) {

@@ -15,7 +15,6 @@ export class MemoryRepo implements AuditRepository {
     const tx: AuditTx = {
       head: async () => draft?.head ?? null,
       entries: async (from, to) => (draft?.entries ?? []).filter((e) => e.seqId >= from && e.seqId <= to),
-      allEntries: async () => [...(draft?.entries ?? [])],
       append: async (es, head) => { draft = { head, entries: [...(draft?.entries ?? []), ...es] }; },
       updateHead: async (head) => { if (draft) draft = { ...draft, head }; },
       addApproval: async (a) => { newApprovals.push(a); },

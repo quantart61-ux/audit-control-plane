@@ -42,7 +42,8 @@ Docs: [ARCHITECTURE](docs/ARCHITECTURE.md) · [DOMAIN_RULES](docs/DOMAIN_RULES.m
 ## Not done / known limits
 
 - No authentication or multi-tenancy (out of scope, SPEC 8).
-- `allEntries` loads a whole stream into memory for a re-check; very large streams are not tested.
+- The worker re-checks a stream page by page (1000 rows; tested with 2500 rows in memory and on
+  PostgreSQL); streams of millions of rows were not measured.
 - Nesting deeper than 900 is refused here; Tier 1's Python accepts up to about 9995, but Tier 1's
   writer cannot produce more than about 254.
 - Base images in the Dockerfiles and compose are pinned by digest (`tests/images-pinned.test.ts`);

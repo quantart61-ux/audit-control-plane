@@ -31,7 +31,6 @@ export interface AuditTx {
   head(): Promise<StreamHead | null>;
   entries(fromSeq: bigint, toSeq: bigint): Promise<readonly StoredEntry[]>;
   append(entries: readonly StoredEntry[], head: StreamHead): Promise<void>;
-  allEntries(): Promise<readonly StoredEntry[]>; // ordered by seqId
   updateHead(head: StreamHead): Promise<void>;
   addApproval(approval: RecoveryApproval): Promise<void>;
   approvals(): Promise<readonly RecoveryApproval[]>;

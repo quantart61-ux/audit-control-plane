@@ -129,6 +129,19 @@ describe("PostgreSQL", () => {
     }
   });
 
+  it("paged re-check of 2500 rows (pages of 1000); a byte flipped on the last page is found", async () => {
+    let prev = "0".repeat(64), log = "";
+    for (let i = 0; i < 2500; i++) {
+      const body = `{"event":{"kind":"RUN","state":"NORMAL"},"monotonic_ns":${i},"prev_hash":"${prev}","seq_id":${i},"v":2}`;
+      prev = hex(prev, body); log += `${body.slice(0, -1)},"entry_hash":"${prev}"}\n`;
+    }
+    expect(await ingest(new Uint8Array(Buffer.from(log)), "big")).toMatchObject({ ok: true, value: { ingested: 2500 } });
+    const v = () => verifyChainIntegrity({ repo, alerts: bus, sha, clock, pageSize: 1000 }, { streamId: "big" });
+    expect(await v()).toMatchObject({ ok: true, value: { status: "HEALTHY", entries: 2500 } });
+    await pool.query("UPDATE audit_entries SET raw_line = set_byte(raw_line, 9, get_byte(raw_line, 9) # 1) WHERE stream_id='big' AND seq_id=2345");
+    expect(await v()).toMatchObject({ ok: true, value: { status: "TAMPER_DETECTED", seqId: 2345n, domainCode: "HASH_MISMATCH" } });
+  });
+
   it("schema.ts (Drizzle) and schema.sql describe the same columns", async () => {
     const { schema } = await import("@acp/api/db");
     const { getTableConfig } = await import("drizzle-orm/pg-core");
