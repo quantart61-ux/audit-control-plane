@@ -57,7 +57,7 @@ export async function ingestAuditBatch(deps: IngestDeps, input: IngestInput): Pr
     const stored = await tx.head();
     const head: StreamHead = stored ?? {
       streamId: input.streamId, parentStreamId: input.parentStreamId ?? null, headSeqId: -1n, headHash: GENESIS,
-      lastMonotonicNs: null, breakerState: "NORMAL", trippedSeqId: null, integrity: "UNCHECKED",
+      lastMonotonicNs: null, breakerState: "NORMAL", trippedSeqId: null, integrity: "UNCHECKED", lastVerifiedAt: null,
     };
     const lines = splitLines(input.payload);
     if (!lines.ok || lines.value.length === 0) {
@@ -113,7 +113,9 @@ export async function ingestAuditBatch(deps: IngestDeps, input: IngestInput): Pr
     const last = chain.value.entries[chain.value.entries.length - 1];
     const newHead: StreamHead = { ...head, headSeqId: chain.value.headSeqId, headHash: chain.value.headHash,
       lastMonotonicNs: last ? last.monotonicNs : head.lastMonotonicNs, breakerState: breaker.value.state,
-      trippedSeqId: breaker.value.trippedSeqId };
+      trippedSeqId: breaker.value.trippedSeqId,
+      // new lines are not yet re-verified by the worker; a detected tamper is never hidden
+      integrity: head.integrity === "TAMPER_DETECTED" ? "TAMPER_DETECTED" : "UNCHECKED" };
     await tx.append(entries, newHead);
     return done({ ok: true, value: { ingested: entries.length, skipped: skip, headSeqId: newHead.headSeqId,
       headHash: newHead.headHash, breakerState: newHead.breakerState, trippedSeqId: newHead.trippedSeqId,

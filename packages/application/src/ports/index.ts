@@ -12,6 +12,7 @@ export interface StreamHead {
   readonly breakerState: BreakerState;
   readonly trippedSeqId: bigint | null;
   readonly integrity: IntegrityStatus;
+  readonly lastVerifiedAt: string | null;
 }
 
 export interface StoredEntry {
@@ -30,6 +31,28 @@ export interface AuditTx {
   head(): Promise<StreamHead | null>;
   entries(fromSeq: bigint, toSeq: bigint): Promise<readonly StoredEntry[]>;
   append(entries: readonly StoredEntry[], head: StreamHead): Promise<void>;
+  allEntries(): Promise<readonly StoredEntry[]>; // ordered by seqId
+  updateHead(head: StreamHead): Promise<void>;
+  addApproval(approval: RecoveryApproval): Promise<void>;
+  approvals(): Promise<readonly RecoveryApproval[]>;
+}
+
+/** Tier 2's own ledger. Writing one never touches the audit log or the breaker state. */
+export interface RecoveryApproval {
+  readonly id: string;
+  readonly streamId: string;
+  readonly trippedSeqId: bigint;
+  readonly operatorId: string;
+  readonly reason: string;
+  readonly approvedAt: string;
+}
+
+export interface Clock {
+  now(): string; // ISO 8601 UTC
+}
+
+export interface IdGenerator {
+  newId(): string;
 }
 
 export interface AuditRepository {
